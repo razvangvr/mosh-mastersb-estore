@@ -28,7 +28,7 @@ public class UserController {
 
     @GetMapping()
     public List<UserDto> getAllUsers(
-            @RequestParam(required = false, defaultValue = "") String sort) {
+            @RequestParam(required = false, defaultValue = "", name = "sort") String sort) {
 
         String sortBy;
         if (Set.of("name", "email").contains(sort)) {
