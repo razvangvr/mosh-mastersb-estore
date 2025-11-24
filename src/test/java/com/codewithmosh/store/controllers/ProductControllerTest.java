@@ -1,6 +1,9 @@
 package com.codewithmosh.store.controllers;
 
+import com.codewithmosh.store.entities.Category;
 import com.codewithmosh.store.entities.Product;
+import com.codewithmosh.store.mappers.ProductMapper;
+import com.codewithmosh.store.mappers.ProductMapperImpl;
 import com.codewithmosh.store.repositories.ProductRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest
-@ContextConfiguration(classes = {ProductController.class})
+@ContextConfiguration(classes = {ProductController.class, ProductMapperImpl.class})
 @AutoConfigureMockMvc
 class ProductControllerTest {
 
@@ -40,6 +43,8 @@ class ProductControllerTest {
         product1.setId(1L);
         product1.setName("Product 1");
         product1.setPrice(new BigDecimal("9.99"));
+
+        product1.setCategory(new Category( (byte) 2));
 
        given(productRepository.findAll()).willReturn(List.of(product1));
 
