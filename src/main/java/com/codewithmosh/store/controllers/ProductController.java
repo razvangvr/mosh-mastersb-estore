@@ -7,6 +7,7 @@ import com.codewithmosh.store.repositories.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -20,9 +21,15 @@ public class ProductController {
     private final ProductMapper productMapper;
 
     @GetMapping()
-    public List<ProductDto> getAllProducts() {
+    public List<ProductDto> getAllProducts(
+            @RequestParam(required = false, name = "categoryId") Integer categoryId) {
 
-        List<Product> all = productRepository.findAll();
+        List<Product> all;
+        if (categoryId != null) {
+            all = productRepository.findByCategoryId( Byte.valueOf(String.valueOf(categoryId)));
+        } else {
+            all = productRepository.findAll();
+        }
 
         List<ProductDto> productDtos = all.stream().map(productMapper::toDto).toList();
 

@@ -34,7 +34,6 @@ class ProductControllerTest {
     ProductRepository productRepository;
 
 
-
     @Test
     @DisplayName("GET /products should return list of products")
     void getAllProducts_returnsListOfProducts() throws Exception {
@@ -50,6 +49,11 @@ class ProductControllerTest {
 
         // Act & Assert
         mockMvc.perform(get("/products")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+
+        // Act & Assert
+        mockMvc.perform(get("/products?categoryId=2")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());
     }
