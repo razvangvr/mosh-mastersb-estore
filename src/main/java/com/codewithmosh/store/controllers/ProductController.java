@@ -28,7 +28,7 @@ public class ProductController {
         if (categoryId != null) {
             all = productRepository.findByCategoryId( Byte.valueOf(String.valueOf(categoryId)));
         } else {
-            all = productRepository.findAll();
+            all = productRepository.findAllWithCategory();
         }
 
         List<ProductDto> productDtos = all.stream().map(productMapper::toDto).toList();
