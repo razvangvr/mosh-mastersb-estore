@@ -1,5 +1,6 @@
 package com.codewithmosh.store.mappers;
 
+import com.codewithmosh.store.dtos.RegisterUserRequest;
 import com.codewithmosh.store.dtos.UserDto;
 import com.codewithmosh.store.entities.User;
 import org.mapstruct.Mapper;
@@ -10,4 +11,5 @@ public interface UserMapper {
 
     UserDto toDto(User user);
 
+    User toEntity(RegisterUserRequest userDto);
 }

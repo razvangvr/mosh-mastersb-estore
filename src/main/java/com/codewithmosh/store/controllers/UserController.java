@@ -1,5 +1,6 @@
 package com.codewithmosh.store.controllers;
 
+import com.codewithmosh.store.dtos.RegisterUserRequest;
 import com.codewithmosh.store.dtos.UserDto;
 import com.codewithmosh.store.entities.User;
 import com.codewithmosh.store.mappers.UserMapper;
@@ -9,10 +10,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Set;
 
@@ -55,9 +60,22 @@ public class UserController {
         if (user == null) {
             return ResponseEntity.notFound().build();
         } else {
-//            UserDto userDto = new UserDto(user.getId(), user.getName(), user.getEmail());
             UserDto userDto = userMapper.toDto(user);
             return ResponseEntity.ok(userDto);
         }
+    }
+
+    @PostMapping()
+    public ResponseEntity<UserDto> createUser(
+            @RequestBody RegisterUserRequest request,
+            UriComponentsBuilder uriBuilder) {
+        User user = userMapper.toEntity(request);
+        userRepository.save(user);
+        var savedDto = userMapper.toDto(user);
+        URI uri = uriBuilder.path("/users/{id}")
+                .buildAndExpand(savedDto.id())
+                .toUri();
+
+        return ResponseEntity.created(uri).body(savedDto);
     }
 }
