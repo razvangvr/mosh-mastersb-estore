@@ -5,7 +5,9 @@ import com.codewithmosh.store.entities.Product;
 import com.codewithmosh.store.mappers.ProductMapper;
 import com.codewithmosh.store.repositories.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +36,17 @@ public class ProductController {
         List<ProductDto> productDtos = all.stream().map(productMapper::toDto).toList();
 
         return productDtos;
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductDto> getById(@PathVariable Long id) {
+        var elementById = productRepository.findById(id).orElse(null);
+        if(elementById == null) {
+            return ResponseEntity.notFound().build();
+        } else {
+            var dto = productMapper.toDto(elementById);
+            return ResponseEntity.ok(dto);
+        }
     }
 
 
