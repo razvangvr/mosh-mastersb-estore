@@ -51,7 +51,7 @@ public class ProductService {
      * What if in the meantime, Another Product is Added to the DB?
      * */
     @Transactional
-    public void addAllProductsToUserWishList(long userId) {
+    public List<Product> addAllProductsToUserWishList(long userId) {
 
         User user = userRepository.findById(userId).orElseThrow();
 
@@ -62,6 +62,8 @@ public class ProductService {
         allProducts.forEach(user::addFavoriteProduct);
 
         userRepository.save(user);
+
+        return allProducts;
     }
 
 

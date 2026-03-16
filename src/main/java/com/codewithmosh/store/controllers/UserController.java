@@ -1,10 +1,13 @@
 package com.codewithmosh.store.controllers;
 
+import com.codewithmosh.store.dtos.ProductDto;
 import com.codewithmosh.store.dtos.RegisterUserRequest;
 import com.codewithmosh.store.dtos.UserDto;
 import com.codewithmosh.store.entities.User;
+import com.codewithmosh.store.mappers.ProductMapper;
 import com.codewithmosh.store.mappers.UserMapper;
 import com.codewithmosh.store.repositories.UserRepository;
+import com.codewithmosh.store.services.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +30,8 @@ import java.util.Set;
 public class UserController {
 
     private final UserRepository userRepository;
+    private final ProductService productService;
+    private final ProductMapper productMapper;
 
     final UserMapper userMapper;
 
@@ -63,6 +68,13 @@ public class UserController {
             UserDto userDto = userMapper.toDto(user);
             return ResponseEntity.ok(userDto);
         }
+    }
+
+    @GetMapping("/{id}/wishlist_all")
+    public ResponseEntity<List<ProductDto>> addAllProductsToWishlist(@PathVariable long id) {
+        var products = productService.addAllProductsToUserWishList(id);
+        var dtos = products.stream().map(productMapper::toDto).toList();
+        return ResponseEntity.ok(dtos);
     }
 
     @PostMapping()
