@@ -3,8 +3,10 @@ package com.codewithmosh.store.repositories;
 import com.codewithmosh.store.entities.Product;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
@@ -15,4 +17,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("select p from Product p")
     //    @Query("select p from Product p join fetch p.category")
     List<Product> findAllWithCategory();
+
+    @Query("update Product p set p.price = :newPrice where p.category.id = :categoryId")
+    @Modifying
+    void updatePriceByCategory(BigDecimal newPrice, byte categoryId);
 }

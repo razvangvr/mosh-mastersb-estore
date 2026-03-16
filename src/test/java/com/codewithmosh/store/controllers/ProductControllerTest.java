@@ -23,7 +23,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest
-@ContextConfiguration(classes = {ProductController.class, ProductMapperImpl.class})
+@ContextConfiguration(classes = {ProductController.class
+       , ProductMapperImpl.class
+})
 @AutoConfigureMockMvc
 class ProductControllerTest {
 
