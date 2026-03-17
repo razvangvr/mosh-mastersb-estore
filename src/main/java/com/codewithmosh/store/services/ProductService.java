@@ -45,6 +45,7 @@ public class ProductService {
 
     /**
      * Isolation level: undefined/unknown
+     * @Transactional with no isolation specified → defaults to Isolation.DEFAULT → which defers to the database default (MySQL = REPEATABLE_READ).
      * */
     /**
      * Dirty Reads,
@@ -66,6 +67,38 @@ public class ProductService {
         return allProducts;
     }
 
+
+    /**
+     * Same logic as addAllProductsToUserWishList, but with PESSIMISTIC_WRITE lock on the user row.
+     *
+     * SQL emitted for the user fetch:
+     *   SELECT * FROM users WHERE id = ? FOR UPDATE
+     *
+     * Effect:
+     *   - No other transaction can read OR write this user row until we commit.
+     *   - Prevents two concurrent requests from adding products to the same
+     *     user's wishlist simultaneously (which could cause duplicate entries
+     *     or lost updates).
+     *
+     * Cost:
+     *   - Other requests for the same userId are serialized (they WAIT).
+     *   - Fine when conflicts are rare; problematic under high contention.
+     */
+    @Transactional
+    public List<Product> addAllProductsToUserWishListPessimistic(long userId) {
+
+        // SELECT * FROM users WHERE id = ? FOR UPDATE  ← row is X-locked here
+        User user = userRepository.findWithLockById(userId).orElseThrow();
+
+        Iterable<Product> allIterable = productRepository.findAll();
+        List<Product> allProducts = Streamable.of(allIterable).toList();
+
+        allProducts.forEach(user::addFavoriteProduct);
+
+        userRepository.save(user);  // ← COMMIT → lock is released here
+
+        return allProducts;
+    }
 
     //Whereever we have an Update Transaction with Custom Queries,
     // we should wrap our method call inside a Transaction
