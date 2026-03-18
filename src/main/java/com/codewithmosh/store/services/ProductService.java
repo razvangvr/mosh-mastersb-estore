@@ -100,6 +100,42 @@ public class ProductService {
         return allProducts;
     }
 
+    /**
+     * Optimistic locking version of addAllProductsToUserWishList.
+     *
+     * No DB lock is acquired on the user row.
+     * Instead, JPA tracks the @Version value loaded from the DB.
+     *
+     * SQL emitted at save time:
+     *   UPDATE users SET ..., version = 2 WHERE id = ? AND version = 1
+     *                                          ↑
+     *                              Only succeeds if nobody else updated since we read.
+     *
+     * If another TX modified and committed the user row between our read and our save,
+     * the WHERE clause matches 0 rows → JPA throws OptimisticLockException.
+     *
+     * The caller must decide: retry the operation or return an error to the client.
+     */
+    @Transactional
+    public List<Product> addAllProductsToUserWishListOptimistic(long userId) {
+
+        // Plain SELECT — no lock acquired
+        User user = userRepository.findById(userId).orElseThrow();
+        // user.version = 1  (whatever the DB has now)
+
+        Iterable<Product> allIterable = productRepository.findAll();
+        List<Product> allProducts = Streamable.of(allIterable).toList();
+
+        allProducts.forEach(user::addFavoriteProduct);
+
+        // At this point JPA emits:
+        //   UPDATE users SET ... version = 2 WHERE id = ? AND version = 1
+        // If version in DB is no longer 1 → OptimisticLockException
+        userRepository.save(user);
+
+        return allProducts;
+    }
+
     //Whereever we have an Update Transaction with Custom Queries,
     // we should wrap our method call inside a Transaction
     @Transactional

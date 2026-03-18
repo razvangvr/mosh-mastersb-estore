@@ -21,6 +21,13 @@ public class User {
     @Column(name = "id")
     private Long id;
 
+    // Optimistic locking: JPA reads this value on load, and at UPDATE time checks
+    // it hasn't changed. If it has → another TX modified this row → throws OptimisticLockException.
+    // No DB lock is acquired. The conflict is detected only at commit time.
+    @Version
+    @Column(name = "version")
+    private Integer version;
+
     @Column(name = "name")
     private String name;
 
